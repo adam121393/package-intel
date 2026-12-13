@@ -2,13 +2,14 @@ import type { Hono } from "hono";
 import { computeHealthScore } from "../domain/health.js";
 import { getVulnerabilities } from "../sources/osv.js";
 import { getDownloads, getSnapshot, REGISTRY_ATTRIBUTION } from "../sources/registry.js";
-import { parseEcosystem, withUpstreamErrors } from "./helpers.js";
+import { ecosystemList, parseEcosystem, withUpstreamErrors } from "./helpers.js";
 
-export function registerHealthRoute(app: Hono) {
-  app.get("/v1/health/:ecosystem/:name", (c) =>
+export function registerHealthRoute(app: Hono, path = "/v1/health/:ecosystem/:name") {
+  app.get(path, (c) =>
     withUpstreamErrors(c, async () => {
-      const ecosystem = parseEcosystem(c.req.param("ecosystem"))!;
-      const name = c.req.param("name");
+      const ecosystem = parseEcosystem(c.req.param("ecosystem") ?? "");
+      if (!ecosystem) return c.json({ error: `Supported ecosystems: ${ecosystemList()}.` }, 400);
+      const name = c.req.param("name") ?? "";
 
       // Snapshot must resolve first so vulns can be scoped to the actual
       // latest version — querying OSV without a version returns every
