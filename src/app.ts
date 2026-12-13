@@ -13,6 +13,7 @@ import { registerDepsRoute } from "./routes/deps.js";
 import { registerDiscoveryRoutes } from "./routes/discovery.js";
 import { registerDownloadsRoute } from "./routes/downloads.js";
 import { registerHealthRoute } from "./routes/health.js";
+import { registerMarketplaceHealth } from "./routes/marketplace.js";
 import { ecosystemList, parseEcosystem } from "./routes/helpers.js";
 import { registerPackageRoute } from "./routes/package.js";
 import { registerVulnsRoute } from "./routes/vulns.js";
@@ -27,6 +28,9 @@ export function createApp(): Hono {
   const app = new Hono();
 
   registerDiscoveryRoutes(app);
+  // API.market charges independently. This isolated path verifies the gateway
+  // credential before any scoring; never grant it to the normal x402 routes.
+  registerMarketplaceHealth(app, process.env.API_MARKET_ORIGIN_KEY);
 
   // Reject unsupported ecosystems before payment is ever checked, per the build
   // spec's "reject before settle" guidance. Runs before paymentMiddleware since

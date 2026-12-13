@@ -1,0 +1,9 @@
+# API.market rollout
+
+The optional API.market route reuses the existing single-package scorer. API.market handles buyer authentication and billing; the Fly origin authenticates API.market separately. The direct /v1/health and /v1/batch x402 routes stay protected and use their existing payment flow. Keep batch out of the first marketplace release.
+
+1. Use an authorized Fly admin session to deploy this revision to the existing origin. Generate a new 32-byte random secret (64 hex characters) and set API_MARKET_ORIGIN_KEY in Fly's secret store. Do not expose it in logs, commit it, reuse a buyer key, or include it in the OpenAPI download. Without a valid secret this marketplace route must stay disabled.
+2. In the API.market seller source, use the masked upstream API Key Authentication option, with header X-OptiRefine-Origin-Key and the same secret. Use api-market.openapi.json to add the scoring operation without losing the existing snapshot operation. Keep the buyer-facing identity OptiRefine, and the listing private for QA.
+3. Verify unauthenticated scoring on the Worker and Fly origin is denied; existing free snapshots remain 200, and direct scoring still requests x402 payment. Verify the authenticated API.market Playground returns a single score for npm/express, pypi/requests, and crates/serde. Verify a missing package returns 404; missing advisory data without a fallback must not yield a score.
+4. Reconcile the test plan usage and API.market request logs. Confirm the billing unit and treatment of 404/other non-2xx results before offering a paid plan. Close the test loop before enabling a paid plan or requesting review. Owner completes payout details in the seller dashboard.
+5. If validation fails, leave the listing unsubmitted. Unsetting API_MARKET_ORIGIN_KEY and restarting disables the new route without changing the existing snapshot or x402 routes.

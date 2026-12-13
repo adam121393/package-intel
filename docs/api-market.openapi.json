@@ -1,0 +1,492 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "OptiRefine Package Intel",
+    "version": "1.1.0",
+    "description": "Package metadata and heuristic package-health scores for npm, PyPI, and crates.io."
+  },
+  "servers": [
+    {
+      "url": "https://marketagent.adam121393.workers.dev"
+    }
+  ],
+  "paths": {
+    "/v1/package/{ecosystem}/{name}": {
+      "get": {
+        "operationId": "getPackageSnapshot",
+        "summary": "Get a package snapshot",
+        "description": "Get registry metadata for one dependency.",
+        "parameters": [
+          {
+            "name": "ecosystem",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "npm",
+                "pypi",
+                "crates"
+              ]
+            },
+            "example": "npm"
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 214
+            },
+            "example": "express"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Get a package snapshot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ecosystem": {
+                      "type": "string",
+                      "enum": [
+                        "npm",
+                        "pypi",
+                        "crates"
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "license": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "repository": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "weeklyDownloads": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "lastPublish": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "maintainerCount": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "deprecated": {
+                      "type": "boolean"
+                    },
+                    "deprecatedReason": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "sourceAttribution": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "cachedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "ecosystem",
+                    "name",
+                    "version",
+                    "license",
+                    "description",
+                    "repository",
+                    "weeklyDownloads",
+                    "lastPublish",
+                    "maintainerCount",
+                    "deprecated",
+                    "deprecatedReason",
+                    "sourceAttribution",
+                    "cachedAt"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid ecosystem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Package not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Registry unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/marketplace/v1/health/{ecosystem}/{name}": {
+      "get": {
+        "operationId": "getPackageHealth",
+        "summary": "Score a package",
+        "description": "Get version-specific known-advisory, release, download, and maintenance signals. The score helps triage a package; it is not a safety certification. Encode scoped npm names as a single path segment.",
+        "parameters": [
+          {
+            "name": "ecosystem",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "npm",
+                "pypi",
+                "crates"
+              ]
+            },
+            "example": "npm"
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 214
+            },
+            "example": "express"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Score a package",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ecosystem": {
+                      "type": "string",
+                      "enum": [
+                        "npm",
+                        "pypi",
+                        "crates"
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "score": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "subscores": {
+                      "type": "object",
+                      "properties": {
+                        "maintenance": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        "popularity": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        "security": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        "freshness": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100
+                        }
+                      },
+                      "required": [
+                        "maintenance",
+                        "popularity",
+                        "security",
+                        "freshness"
+                      ]
+                    },
+                    "signals": {
+                      "type": "object",
+                      "properties": {
+                        "weeklyDownloads": {
+                          "type": "number",
+                          "nullable": true
+                        },
+                        "lastPublish": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "openVulnerabilities": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "deprecated": {
+                          "type": "boolean"
+                        },
+                        "license": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "maintainers": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "weeklyDownloadsIsEstimate": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "weeklyDownloads",
+                        "lastPublish",
+                        "openVulnerabilities",
+                        "deprecated",
+                        "license",
+                        "maintainers"
+                      ]
+                    },
+                    "rationale": {
+                      "type": "string"
+                    },
+                    "sourceAttribution": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "cachedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "ecosystem",
+                    "name",
+                    "version",
+                    "score",
+                    "subscores",
+                    "signals",
+                    "rationale",
+                    "sourceAttribution",
+                    "cachedAt"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid ecosystem or name",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Origin authentication failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Package not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Required upstream data unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
